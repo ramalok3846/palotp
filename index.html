@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PaL OTP Service</title>
+    
+    <!-- PWA Manifest & Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iIzNkODJmNiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCI+T1RQPC90ZXh0Pjwvc3ZnPg==">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>PaL <span>OTP</span></h1>
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('signup')">회원가입</button>
+                <button class="tab-btn" onclick="switchTab('auth')">인증하기</button>
+                <button class="tab-btn" onclick="switchTab('settings')">설정</button>
+            </div>
+        </header>
+
+        <!-- Signup Section -->
+        <section id="signup-section" class="view active-view">
+            <div class="form-group">
+                <label for="signup-name">이름 (실명)</label>
+                <input type="text" id="signup-name" placeholder="홍길동">
+            </div>
+            <div class="form-group">
+                <label for="signup-phone">휴대폰 번호</label>
+                <input type="tel" id="signup-phone" placeholder="+82 10-1234-5678">
+            </div>
+            <div class="form-group">
+                <label for="signup-pin">간편인증번호 (6자리)</label>
+                <input type="password" id="signup-pin" maxlength="6" placeholder="******">
+            </div>
+            <p class="warning-text">⚠️ 반드시 실명이어야 하며, 입력하신 정보는 추후 인증 시 정확히 일치해야 합니다.</p>
+            <button class="action-btn" onclick="handleSignup()">가입 완료</button>
+        </section>
+
+        <!-- Auth Section Step 1: Info Input -->
+        <section id="auth-info-section" class="view hidden">
+            <div class="form-group">
+                <label for="auth-name">이름</label>
+                <input type="text" id="auth-name" placeholder="홍길동">
+            </div>
+            <div class="form-group">
+                <label for="auth-phone">휴대폰 번호</label>
+                <input type="tel" id="auth-phone" placeholder="+82 10-1234-5678">
+            </div>
+            <button class="action-btn" onclick="handleAuthCheck()">인증 내역 확인</button>
+            
+            <!-- Dev Helper -->
+            <button class="dev-btn" onclick="mockAuthRequest()">Mock: 인증 요청 생성</button>
+        </section>
+
+        <!-- Auth Section Step 2: PIN Input -->
+        <section id="auth-pin-section" class="view hidden">
+            <div class="form-group">
+                <label for="auth-pin">간편인증번호 (6자리)</label>
+                <input type="password" id="auth-pin" maxlength="6" placeholder="******">
+            </div>
+            <button class="action-btn" onclick="handlePinVerify()">확인</button>
+            <button class="action-btn secondary" onclick="switchTab('auth')">취소</button>
+        </section>
+
+        <!-- Auth Section Step 3: OTP Display -->
+        <section id="auth-otp-section" class="view hidden">
+            <h2>인증번호</h2>
+            <p class="otp-instruction">아래 번호를 서비스 화면에 입력해주세요.</p>
+            <div class="otp-display">
+                <span id="otp-code">000000</span>
+            </div>
+            <div class="timer-container">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <button class="action-btn secondary" onclick="switchTab('auth')">종료</button>
+        </section>
+
+        <!-- Settings Section Step 1: Login -->
+        <section id="settings-login-section" class="view hidden">
+            <h2 style="margin-bottom:20px; font-size:1.5rem; text-align:center;">개인 설정</h2>
+            <p style="color:var(--text-secondary); text-align:center; margin-bottom:20px; font-size:0.9rem;">본인 확인을 위해 정보를 입력해주세요.</p>
+            <div class="form-group">
+                <label for="settings-phone">휴대폰 번호</label>
+                <input type="tel" id="settings-phone" placeholder="+82 10-1234-5678">
+            </div>
+            <div class="form-group">
+                <label for="settings-pin">간편인증번호 (6자리)</label>
+                <input type="password" id="settings-pin" maxlength="6" placeholder="******">
+            </div>
+            <button class="action-btn" onclick="handleSettingsLogin()">설정 진입</button>
+        </section>
+
+        <!-- Settings Section Step 2: Main Toggles -->
+        <section id="settings-main-section" class="view hidden">
+            <h2 style="margin-bottom:20px; font-size:1.5rem; text-align:center;">보안 및 화면 설정</h2>
+            
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-title">눈부심 방지</span>
+                    <span class="setting-desc">인증번호의 화려한 색상 깜빡임을 끕니다.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-neon" onchange="updateSettings()">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-title">타지역 로그인 차단</span>
+                    <span class="setting-desc">등록된 안전 지역(300m 이내)에서만 로그인을 허용합니다.</span>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-geolock" onchange="updateSettings()">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <button class="action-btn" onclick="registerSafeLocation()" style="margin-top:10px;">📍 현재 위치를 안전 구역으로 등록</button>
+            <p id="location-status" style="font-size: 0.8rem; color: var(--success-color); text-align: center; margin-bottom: 20px; min-height: 1.2em;"></p>
+
+            <button class="action-btn secondary" onclick="switchTab('signup')">닫기</button>
+        </section>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+    
+    <!-- Register Service Worker for PWA -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then(registration => {
+            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+          }, err => {
+            console.log('ServiceWorker registration failed: ', err);
+          });
+        });
+      }
+    </script>
+</body>
+</html>
